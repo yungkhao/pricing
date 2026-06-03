@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing Tool — A Haus</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F8F9FA;color:#1a1a1a;font-size:14px}
+input,select,button,textarea{font-family:inherit;font-size:14px}
+
+/* Login */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F8F9FA}
+.login-box{background:#fff;border:0.5px solid #e0e0e0;border-radius:12px;padding:2rem;width:320px;text-align:center}
+.login-logo{font-size:22px;font-weight:600;margin-bottom:6px;color:#1a1a1a}
+.login-sub{font-size:13px;color:#888;margin-bottom:1.5rem}
+.login-box input{width:100%;padding:10px 14px;border:0.5px solid #ddd;border-radius:8px;font-size:15px;text-align:center;letter-spacing:2px;margin-bottom:10px}
+.login-box input:focus{outline:none;border-color:#378ADD}
+.login-box button{width:100%;padding:10px;background:#1a1a1a;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer}
+.login-box button:hover{background:#333}
+.login-err{font-size:12px;color:#E24B4A;margin-top:8px;display:none}
+
+/* App */
+#app{display:none;min-height:100vh}
+.topbar{background:#fff;border-bottom:0.5px solid #e8e8e8;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.topbar-logo{font-size:15px;font-weight:600;color:#1a1a1a}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.logout-btn{font-size:12px;color:#888;cursor:pointer;background:none;border:none;padding:4px 8px;border-radius:6px}
+.logout-btn:hover{background:#f0f0f0;color:#333}
+.container{max-width:900px;margin:0 auto;padding:20px}
+
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:0.5px solid #e8e8e8;margin-bottom:20px;background:#fff;border-radius:10px 10px 0 0;padding:0 4px}
+.tab{padding:12px 20px;font-size:14px;cursor:pointer;border-bottom:2px solid transparent;color:#888;background:none;border-top:none;border-left:none;border-right:none}
+.tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a;font-weight:500}
+.tab:hover:not(.active){color:#333}
+.panel{display:none}.panel.active{display:block}
+
+/* Search */
+.search-row{display:flex;gap:8px;margin-bottom:16px}
+.search-row input{flex:1;padding:10px 14px;border:0.5px solid #ddd;border-radius:8px;font-size:14px}
+.search-row input:focus{outline:none;border-color:#378ADD}
+.search-row button{padding:10px 14px;border:0.5px solid #ddd;border-radius:8px;background:#fff;cursor:pointer;color:#666}
+.search-row button:hover{background:#f5f5f5}
+.result-count{font-size:12px;color:#888;margin-bottom:12px}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.sku-card{background:#fff;border:0.5px solid #e8e8e8;border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color 0.15s,box-shadow 0.15s}
+.sku-card:hover{border-color:#378ADD;box-shadow:0 2px 8px rgba(55,138,221,0.1)}
+.card-img{width:100%;height:110px;object-fit:contain;background:#f8f9fa;display:block}
+.card-img-ph{width:100%;height:110px;background:#f8f9fa;display:flex;align-items:center;justify-content:center;color:#ccc}
+.card-body{padding:10px}
+.card-sku{font-size:10px;color:#aaa;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-name{font-size:12px;font-weight:500;color:#1a1a1a;margin-bottom:8px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price-mini{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pm-item{background:#f8f9fa;border-radius:6px;padding:5px 6px}
+.pm-label{font-size:9px;color:#999}
+.pm-val{font-size:13px;font-weight:500;color:#1a1a1a}
+.pm-val.fs{color:#185FA5}
+
+/* Detail */
+.detail-wrap{background:#fff;border:0.5px solid #e8e8e8;border-radius:10px;padding:1.25rem;margin-bottom:16px;display:none}
+.detail-wrap.show{display:block}
+.back-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#666;cursor:pointer;background:none;border:none;padding:4px 0;margin-bottom:14px}
+.back-btn:hover{color:#1a1a1a}
+.detail-top{display:flex;gap:16px;margin-bottom:16px;align-items:flex-start}
+.detail-img{width:96px;height:96px;object-fit:contain;border-radius:8px;background:#f8f9fa;flex-shrink:0}
+.detail-info{flex:1}
+.d-sku{font-size:11px;color:#aaa;margin-bottom:4px}
+.d-name{font-size:17px;font-weight:500;margin-bottom:4px;line-height:1.4}
+.d-cat{font-size:12px;color:#888;background:#f5f5f5;display:inline-block;padding:2px 8px;border-radius:10px}
+.price-list{width:100%;border-collapse:collapse;margin-bottom:14px}
+.price-list th{font-size:11px;color:#999;text-align:left;padding:8px 10px;background:#f8f9fa;font-weight:500}
+.price-list td{padding:10px;border-top:0.5px solid #f0f0f0;font-size:14px;color:#1a1a1a}
+.price-list tr:first-child td{border-top:none}
+.big-price{font-size:20px;font-weight:600}
+.big-price.fs{color:#185FA5}
+.fs-badge{font-size:10px;background:#E6F1FB;color:#0C447C;padding:2px 7px;border-radius:10px;margin-left:6px;vertical-align:middle}
+.btn-full{width:100%;padding:10px;border:0.5px solid #ddd;border-radius:8px;background:#fff;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-full:hover{background:#f5f5f5}
+.btn-full.primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.btn-full.primary:hover{background:#333}
+
+/* Freight */
+.card-white{background:#fff;border:0.5px solid #e8e8e8;border-radius:10px;padding:1.25rem;margin-bottom:14px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:11px;color:#888;font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+.form-group input,.form-group select{padding:9px 12px;border:0.5px solid #ddd;border-radius:8px;font-size:14px;background:#fff}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#378ADD}
+.dim-row{display:flex;align-items:center;gap:6px}
+.dim-row input{flex:1;padding:9px 10px;border:0.5px solid #ddd;border-radius:8px;font-size:14px}
+.dim-row input:focus{outline:none;border-color:#378ADD}
+.dim-sep{color:#aaa;font-size:13px;flex-shrink:0}
+.result-box{background:#f8f9fa;border-radius:10px;padding:1rem;margin-top:12px}
+.result-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid #eee}
+.result-row:last-child{border-bottom:none}
+.result-label{font-size:13px;color:#666}
+.result-val{font-size:14px;font-weight:500;color:#1a1a1a}
+.result-val.big{font-size:22px;color:#185FA5}
+.section-title{font-size:11px;font-weight:500;color:#999;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px}
+.note-warn{font-size:12px;color:#BA7517;background:#FAEEDA;border-radius:8px;padding:8px 12px;margin-top:10px;line-height:1.5}
+.note-pending{font-size:12px;color:#185FA5;background:#E6F1FB;border-radius:8px;padding:8px 12px;margin-top:10px}
+.sim-prices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.sp-item{background:#fff;border:0.5px solid #e8e8e8;border-radius:8px;padding:8px 10px}
+.sp-label{font-size:10px;color:#999;margin-bottom:2px}
+.sp-val{font-size:17px;font-weight:500;color:#1a1a1a}
+.sp-val.fs{color:#185FA5}
+.divider{border:none;border-top:0.5px solid #eee;margin:14px 0}
+
+/* Export btn */
+.export-bar{margin-top:12px}
+
+/* Status */
+.status-msg{text-align:center;padding:2rem;color:#888;font-size:14px}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">A Haus Pricing</div>
+    <div class="login-sub">กรุณาใส่รหัสผ่านเพื่อเข้าใช้งาน</div>
+    <input type="password" id="pw-input" placeholder="รหัสผ่าน" onkeydown="if(event.key==='Enter')doLogin()">
+    <button onclick="doLogin()">เข้าสู่ระบบ</button>
+    <div class="login-err" id="login-err">รหัสผ่านไม่ถูกต้อง</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo">A Haus Pricing Tool</div>
+    <div class="topbar-right">
+      <span id="data-status" style="font-size:12px;color:#aaa"></span>
+      <button class="logout-btn" onclick="doLogout()"><i class="ti ti-logout" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>ออกจากระบบ</button>
+    </div>
+  </div>
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('search',this)">ค้นหา SKU</button>
+      <button class="tab" onclick="switchTab('freight',this)">คำนวณค่าขนส่ง</button>
+      <button class="tab" onclick="switchTab('newsku',this)">สินค้าใหม่</button>
+    </div>
+
+    <!-- SEARCH -->
+    <div id="panel-search" class="panel active">
+      <div class="search-row">
+        <input type="text" id="search-input" placeholder="พิมพ์รหัส SKU หรือชื่อสินค้า เช่น HL, C0138, โคมไฟ..." oninput="onSearch()">
+        <button onclick="clearSearch()" title="ล้าง"><i class="ti ti-x" style="font-size:15px"></i></button>
+      </div>
+      <div id="search-status" class="status-msg">กำลังโหลดข้อมูล...</div>
+      <div id="result-count" class="result-count" style="display:none"></div>
+      <div id="detail-view" class="detail-wrap"></div>
+      <div id="results-grid" class="results-grid"></div>
+    </div>
+
+    <!-- FREIGHT -->
+    <div id="panel-freight" class="panel">
+      <div class="card-white">
+        <div class="section-title">ตั้งค่าการขนส่ง</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>โกดังต้นทาง</label>
+            <select id="f-wh" onchange="calcFreight()">
+              <option value="GZ">กวางโจว (GZ)</option>
+              <option value="YW">อี้อู (YW)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>วิธีขนส่ง</label>
+            <select id="f-mode" onchange="calcFreight()">
+              <option value="EK">ทางอากาศ (EK)</option>
+              <option value="SEA">ทางเรือ (SEA)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ประเภทสินค้า</label>
+            <select id="f-type" onchange="calcFreight()">
+              <option value="ทั่วไป">ทั่วไป</option>
+              <option value="พิเศษ">พิเศษ</option>
+              <option value="มอก">มอก.</option>
+              <option value="อย">อย.</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>จำนวนลัง (CTN)</label>
+            <input type="number" id="f-qty" value="1" min="1" oninput="calcFreight()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ขนาดต่อลัง — กว้าง × ยาว × สูง (ซม.)</label>
+          <div class="dim-row" style="margin-top:5px">
+            <input type="number" id="f-w" placeholder="กว้าง" oninput="calcFreight()">
+            <span class="dim-sep">×</span>
+            <input type="number" id="f-l" placeholder="ยาว" oninput="calcFreight()">
+            <span class="dim-sep">×</span>
+            <input type="number" id="f-h" placeholder="สูง" oninput="calcFreight()">
+            <span class="dim-sep" style="width:28px;text-align:right">ซม.</span>
+          </div>
+        </div>
+        <div id="freight-result" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- NEW SKU -->
+    <div id="panel-newsku" class="panel">
+      <div class="card-white">
+        <div class="section-title">ข้อมูลทั่วไป</div>
+        <div class="form-grid" style="margin-bottom:16px">
+          <div class="form-group">
+            <label>ชื่อสินค้า</label>
+            <input type="text" id="n-name" placeholder="ชื่อสินค้า" oninput="calcNew()">
+          </div>
+          <div class="form-group">
+            <label>หมวดหมู่</label>
+            <select id="n-cat">
+              <option>Camping & Outdoor</option>
+              <option>Home & Living</option>
+              <option>Beauty & Healthy</option>
+              <option>Fashion & Lifestyle</option>
+              <option>Mom & Baby</option>
+              <option>Tools</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ค่าแพ็กกิ้ง (บาท/ชิ้น)</label>
+            <input type="number" id="n-pack" placeholder="0" oninput="calcNew()">
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="section-title">ค่าขนส่งระหว่างประเทศ</div>
+        <div class="form-grid" style="margin-bottom:12px">
+          <div class="form-group">
+            <label>โกดัง</label>
+            <select id="n-wh" onchange="calcNew()">
+              <option value="GZ">กวางโจว (GZ)</option>
+              <option value="YW">อี้อู (YW)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>วิธีขนส่ง</label>
+            <select id="n-mode" onchange="calcNew()">
+              <option value="EK">ทางอากาศ (EK)</option>
+              <option value="SEA">ทางเรือ (SEA)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ประเภทสินค้า</label>
+            <select id="n-type" onchange="calcNew()">
+              <option value="ทั่วไป">ทั่วไป</option>
+              <option value="พิเศษ">พิเศษ</option>
+              <option value="มอก">มอก.</option>
+              <option value="อย">อย.</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>จำนวนชิ้น/ลัง</label>
+            <input type="number" id="n-pcs" placeholder="เช่น 120" oninput="calcNew()">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label>ขนาดต่อลัง — กว้าง × ยาว × สูง (ซม.)</label>
+          <div class="dim-row" style="margin-top:5px">
+            <input type="number" id="n-w" placeholder="กว้าง" oninput="calcNew()">
+            <span class="dim-sep">×</span>
+            <input type="number" id="n-l" placeholder="ยาว" oninput="calcNew()">
+            <span class="dim-sep">×</span>
+            <input type="number" id="n-h" placeholder="สูง" oninput="calcNew()">
+            <span class="dim-sep" style="width:28px;text-align:right">ซม.</span>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="section-title">ทดลองใส่ต้นทุน <span style="font-weight:400;color:#aaa;text-transform:none;letter-spacing:0">(ไม่บังคับ — สำหรับ simulate ราคาเท่านั้น)</span></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>EXW ราคาจีน (หยวน/ชิ้น)</label>
+            <input type="number" id="n-exw" placeholder="0.00" oninput="calcNew()">
+          </div>
+          <div class="form-group">
+            <label>ค่าขนส่งในจีน (หยวน/ชิ้น)</label>
+            <input type="number" id="n-yf" placeholder="0.00" oninput="calcNew()">
+          </div>
+        </div>
+        <div id="new-result" style="display:none;margin-top:14px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PW='wink2026';
+const SHEET_ID='1Qx7MY6JMOvEBHAX1Ig3svYJ9Cw_Fc5_ICpoRT-hBXR4';
+const SHEET_NAME='pricing';
+const IMG_BASE='https://res.bigseller.pro/sku/images/merchantsku/29504/';
+const IMG_SFX='?imageView2/1/w/300/h/300';
+const RATE=5.10,INFRA=1.07,M1=3.50,M2=3.85,M3=3.25,M4=3.50;
+const FR={GZ:{EK:{ทั่วไป:4800,พิเศษ:6500,มอก:5000,อย:6000},SEA:{ทั่วไป:2800,พิเศษ:4500,มอก:3000,อย:4000}},YW:{EK:{ทั่วไป:5300,พิเศษ:7000,มอก:5500,อย:6500},SEA:{ทั่วไป:2800,พิเศษ:4500,มอก:3000,อย:4000}}};
+let DATA=[],LOADED=false,curDetail=null;
+
+function doLogin(){
+  const v=document.getElementById('pw-input').value;
+  if(v===PW){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='block';
+    sessionStorage.setItem('auth','1');
+    loadData();
+  } else {
+    document.getElementById('login-err').style.display='block';
+    document.getElementById('pw-input').value='';
+    document.getElementById('pw-input').focus();
+  }
+}
+function doLogout(){
+  sessionStorage.removeItem('auth');
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('pw-input').value='';
+  document.getElementById('login-err').style.display='none';
+}
+if(sessionStorage.getItem('auth')==='1'){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  loadData();
+}
+
+async function loadData(){
+  document.getElementById('data-status').textContent='กำลังโหลด...';
+  try{
+    const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+    const res=await fetch(url);
+    const txt=await res.text();
+    const lines=txt.trim().split('\n');
+    DATA=[];
+    for(let i=1;i<lines.length;i++){
+      const c=parseCSV(lines[i]);
+      if(c.length<8)continue;
+      DATA.push({sku:cl(c[0]),name:cl(c[1]),cat:cl(c[2]),img:cl(c[3]),p1:+c[4]||0,p2:+c[5]||0,p3:+c[6]||0,p4:+c[7]||0});
+    }
+    LOADED=true;
+    document.getElementById('data-status').textContent=`${DATA.length.toLocaleString()} รายการ`;
+    document.getElementById('search-status').style.display='none';
+    document.getElementById('result-count').style.display='block';
+    document.getElementById('result-count').textContent='พิมพ์ชื่อหรือรหัส SKU เพื่อค้นหา';
+  }catch(e){
+    document.getElementById('search-status').textContent='โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่';
+    document.getElementById('data-status').textContent='โหลดไม่สำเร็จ';
+  }
+}
+function parseCSV(l){const r=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(ch==='"'){q=!q;}else if(ch===','&&!q){r.push(c);c='';}else c+=ch;}r.push(c);return r;}
+function cl(s){return(s||'').replace(/^"|"$/g,'').trim();}
+
+function switchTab(t,el){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-'+t).classList.add('active');
+}
+
+function onSearch(){
+  const q=document.getElementById('search-input').value.trim().toLowerCase();
+  hideDetail();
+  if(!LOADED)return;
+  if(q.length<1){
+    document.getElementById('results-grid').innerHTML='';
+    document.getElementById('result-count').textContent='พิมพ์ชื่อหรือรหัส SKU เพื่อค้นหา';
+    return;
+  }
+  const filtered=DATA.filter(d=>d.sku.toLowerCase().includes(q)||d.name.toLowerCase().includes(q)||d.cat.toLowerCase().includes(q)).slice(0,48);
+  document.getElementById('result-count').textContent=`พบ ${filtered.length} รายการ${filtered.length===48?' (แสดง 48 แรก)':''}`;
+  document.getElementById('results-grid').innerHTML=filtered.map(d=>`
+    <div class="sku-card" onclick="showDetail('${d.sku.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">
+      ${d.img?`<img class="card-img" src="${IMG_BASE}${d.img}${IMG_SFX}" alt="" loading="lazy" onerror="this.style.display='none'">`:`<div class="card-img-ph"><i class="ti ti-photo" style="font-size:22px"></i></div>`}
+      <div class="card-body">
+        <div class="card-sku">${d.sku}</div>
+        <div class="card-name">${d.name}</div>
+        <div class="price-mini">
+          <div class="pm-item"><div class="pm-label">ร้านลูก</div><div class="pm-val">${d.p1.toLocaleString()}</div></div>
+          <div class="pm-item"><div class="pm-label">ร้านหลัก</div><div class="pm-val">${d.p2.toLocaleString()}</div></div>
+          <div class="pm-item"><div class="pm-label">FS ลูก</div><div class="pm-val fs">${d.p3.toLocaleString()}</div></div>
+          <div class="pm-item"><div class="pm-label">FS หลัก</div><div class="pm-val fs">${d.p4.toLocaleString()}</div></div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function clearSearch(){document.getElementById('search-input').value='';onSearch();}
+
+function showDetail(sku){
+  const d=DATA.find(x=>x.sku===sku);
+  if(!d)return;
+  curDetail=d;
+  const el=document.getElementById('detail-view');
+  el.className='detail-wrap show';
+  el.innerHTML=`
+    <button class="back-btn" onclick="hideDetail()"><i class="ti ti-arrow-left" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>กลับผลการค้นหา</button>
+    <div class="detail-top">
+      ${d.img?`<img class="detail-img" src="${IMG_BASE}${d.img}${IMG_SFX}" alt="" onerror="this.style.display='none'">`:`<div class="detail-img" style="display:flex;align-items:center;justify-content:center;color:#ccc"><i class="ti ti-photo" style="font-size:28px"></i></div>`}
+      <div class="detail-info">
+        <div class="d-sku">${d.sku}</div>
+        <div class="d-name">${d.name}</div>
+        <div class="d-cat">${d.cat}</div>
+      </div>
+    </div>
+    <table class="price-list">
+      <thead><tr><th>ช่องทาง</th><th>ราคาขาย (บาท)</th></tr></thead>
+      <tbody>
+        <tr><td>ร้านลูก</td><td><span class="big-price">${d.p1.toLocaleString()}</span></td></tr>
+        <tr><td>ร้านหลัก</td><td><span class="big-price">${d.p2.toLocaleString()}</span></td></tr>
+        <tr><td>Flash Sale ร้านลูก<span class="fs-badge">FS</span></td><td><span class="big-price fs">${d.p3.toLocaleString()}</span></td></tr>
+        <tr><td>Flash Sale ร้านหลัก<span class="fs-badge">FS</span></td><td><span class="big-price fs">${d.p4.toLocaleString()}</span></td></tr>
+      </tbody>
+    </table>
+    <button class="btn-full primary" onclick="copyPrice()"><i class="ti ti-copy" style="font-size:14px;vertical-align:-2px;margin-right:6px"></i>copy ราคาส่ง LINE</button>
+  `;
+  document.getElementById('results-grid').innerHTML='';
+}
+function hideDetail(){document.getElementById('detail-view').className='detail-wrap';curDetail=null;}
+
+function copyPrice(){
+  if(!curDetail)return;
+  const d=curDetail;
+  const txt=`📦 ราคาสินค้า\nSKU: ${d.sku}\nชื่อ: ${d.name}\n\nร้านลูก: ฿${d.p1.toLocaleString()}\nร้านหลัก: ฿${d.p2.toLocaleString()}\nFS ร้านลูก: ฿${d.p3.toLocaleString()}\nFS ร้านหลัก: ฿${d.p4.toLocaleString()}`;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const b=document.querySelector('.btn-full.primary');
+    b.innerHTML='<i class="ti ti-check" style="font-size:14px;vertical-align:-2px;margin-right:6px"></i>copied!';
+    setTimeout(()=>{b.innerHTML='<i class="ti ti-copy" style="font-size:14px;vertical-align:-2px;margin-right:6px"></i>copy ราคาส่ง LINE';},2000);
+  });
+}
+
+function calcFreight(){
+  const wh=document.getElementById('f-wh').value;
+  const mode=document.getElementById('f-mode').value;
+  const type=document.getElementById('f-type').value;
+  const qty=parseFloat(document.getElementById('f-qty').value)||1;
+  const w=parseFloat(document.getElementById('f-w').value)||0;
+  const l=parseFloat(document.getElementById('f-l').value)||0;
+  const h=parseFloat(document.getElementById('f-h').value)||0;
+  const el=document.getElementById('freight-result');
+  if(!w||!l||!h){el.style.display='none';return;}
+  const cbm=(w*l*h)/1000000;
+  const total_cbm=cbm*qty;
+  const rate=FR[wh][mode][type];
+  const total=Math.round(total_cbm*rate);
+  el.style.display='block';
+  el.innerHTML=`<div class="result-box">
+    <div class="result-row"><span class="result-label">ปริมาตรต่อลัง</span><span class="result-val">${cbm.toFixed(4)} CBM</span></div>
+    <div class="result-row"><span class="result-label">ปริมาตรรวม (${qty} ลัง)</span><span class="result-val">${total_cbm.toFixed(4)} CBM</span></div>
+    <div class="result-row"><span class="result-label">เรท ${wh} ${mode} ${type}</span><span class="result-val">${rate.toLocaleString()} ฿/CBM</span></div>
+    <div class="result-row"><span class="result-label">ค่าขนส่งรวม</span><span class="result-val big">฿${total.toLocaleString()}</span></div>
+  </div>`;
+}
+
+function calcNew(){
+  const w=parseFloat(document.getElementById('n-w').value)||0;
+  const l=parseFloat(document.getElementById('n-l').value)||0;
+  const h=parseFloat(document.getElementById('n-h').value)||0;
+  const pcs=parseFloat(document.getElementById('n-pcs').value)||0;
+  const pack=parseFloat(document.getElementById('n-pack').value)||0;
+  const exw=parseFloat(document.getElementById('n-exw').value)||0;
+  const yf=parseFloat(document.getElementById('n-yf').value)||0;
+  const wh=document.getElementById('n-wh').value;
+  const mode=document.getElementById('n-mode').value;
+  const type=document.getElementById('n-type').value;
+  const name=document.getElementById('n-name').value||'สินค้าใหม่';
+  const el=document.getElementById('new-result');
+  if(!w||!l||!h||!pcs){el.style.display='none';return;}
+  const cbm=(w*l*h)/1000000;
+  const rate=FR[wh][mode][type];
+  const fr_pcs=Math.round((cbm*rate/pcs)*100)/100;
+  const hasEXW=exw>0;
+  const fob_thb=hasEXW?Math.round((exw+yf)*RATE*100)/100:0;
+  const cogs=hasEXW?fob_thb+fr_pcs+INFRA:null;
+  const cogs_total=cogs?Math.round((cogs+pack)*100)/100:null;
+
+  let html=`<div class="result-box">
+    <div class="result-row"><span class="result-label">ปริมาตรต่อลัง</span><span class="result-val">${cbm.toFixed(4)} CBM</span></div>
+    <div class="result-row"><span class="result-label">ค่าขนส่ง/ชิ้น (${wh} ${mode} ${type})</span><span class="result-val">฿${fr_pcs.toLocaleString()}</span></div>
+    <div class="result-row"><span class="result-label">ค่าแพ็กกิ้ง/ชิ้น</span><span class="result-val">฿${pack.toLocaleString()}</span></div>`;
+  if(cogs_total){
+    const p1=Math.ceil(cogs_total*M1),p2=Math.ceil(cogs_total*M2),p3=Math.ceil(cogs_total*M3),p4=Math.ceil(cogs_total*M4);
+    html+=`</div><div class="sim-prices">
+      <div class="sp-item"><div class="sp-label">ร้านลูก</div><div class="sp-val">฿${p1.toLocaleString()}</div></div>
+      <div class="sp-item"><div class="sp-label">ร้านหลัก</div><div class="sp-val">฿${p2.toLocaleString()}</div></div>
+      <div class="sp-item"><div class="sp-label">FS ร้านลูก</div><div class="sp-val fs">฿${p3.toLocaleString()}</div></div>
+      <div class="sp-item"><div class="sp-label">FS ร้านหลัก</div><div class="sp-val fs">฿${p4.toLocaleString()}</div></div>
+    </div>
+    <div class="note-warn">ราคาประมาณการ — รอยืนยันต้นทุนจากผู้จัดการก่อนใช้จริง</div>`;
+    const sum=`📦 สินค้าใหม่: ${name}\nขนาด: ${w}×${l}×${h} ซม. | ${pcs} ชิ้น/ลัง\nโกดัง: ${wh} | ${mode} | ${type}\nค่าขนส่ง/ชิ้น: ฿${fr_pcs} | แพ็กกิ้ง: ฿${pack}\n\nราคาประมาณการ:\nร้านลูก ฿${p1.toLocaleString()} | ร้านหลัก ฿${p2.toLocaleString()}\nFS ลูก ฿${p3.toLocaleString()} | FS หลัก ฿${p4.toLocaleString()}\n\n⚠️ รอยืนยัน EXW จากผู้จัดการ`;
+    html+=`<button class="btn-full" style="margin-top:10px" onclick="copyText(\`${sum.replace(/`/g,'\\`').replace(/\$/g,'\\$')}\`)"><i class="ti ti-copy" style="font-size:14px;vertical-align:-2px;margin-right:6px"></i>copy summary ส่ง LINE</button>`;
+  } else {
+    html+=`</div><div class="note-pending">กรอก EXW ด้านบนเพื่อ simulate ราคาขาย 4 ช่องทาง</div>`;
+    const sum=`📦 สินค้าใหม่: ${name}\nขนาด: ${w}×${l}×${h} ซม. | ${pcs} ชิ้น/ลัง\nโกดัง: ${wh} | ${mode} | ${type}\nค่าขนส่ง/ชิ้น: ฿${fr_pcs} | แพ็กกิ้ง: ฿${pack}\n\n⏳ รอต้นทุน EXW จากผู้จัดการ`;
+    html+=`<button class="btn-full" style="margin-top:10px" onclick="copyText(\`${sum.replace(/`/g,'\\`').replace(/\$/g,'\\$')}\`)"><i class="ti ti-copy" style="font-size:14px;vertical-align:-2px;margin-right:6px"></i>copy summary ส่ง LINE</button>`;
+  }
+  el.style.display='block';
+  el.innerHTML=html;
+}
+
+function copyText(txt){
+  navigator.clipboard.writeText(txt).then(()=>{
+    const btns=document.querySelectorAll('.btn-full');
+    btns.forEach(b=>{if(b.textContent.includes('copy'))b.innerHTML='<i class="ti ti-check" style="font-size:14px;vertical-align:-2px;margin-right:6px"></i>copied!';});
+    setTimeout(()=>{btns.forEach(b=>{if(b.textContent.includes('copied'))b.innerHTML='<i class="ti ti-copy" style="font-size:14px;vertical-align:-2px;margin-right:6px"></i>copy summary ส่ง LINE';});},2000);
+  });
+}
+</script>
+</body>
+</html>
